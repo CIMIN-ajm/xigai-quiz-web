@@ -21,6 +21,7 @@ export default defineConfig(({ mode }) => {
           'data/manifest.json',
           'data/chapter-reviews.json',
           'data/banks/*.json',
+          'audio/podcast-manifest.json',
         ],
         manifest: {
           name: '习概闭卷刷题与背诵（离线版）',
@@ -67,6 +68,21 @@ export default defineConfig(({ mode }) => {
                 expiration: {
                   maxEntries: 64,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+              },
+            },
+            {
+              urlPattern: /\/audio\/podcast\/.*\.mp3$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'xigai-podcast-audio-v1',
+                rangeRequests: true,
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+                expiration: {
+                  maxEntries: 64,
+                  maxAgeSeconds: 60 * 60 * 24 * 60,
                 },
               },
             },

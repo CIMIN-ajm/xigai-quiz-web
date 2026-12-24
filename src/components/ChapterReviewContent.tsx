@@ -13,10 +13,13 @@ import {
   Lightbulb,
   Search,
   Sparkles,
+  Square,
   Table2,
+  Volume2,
   X,
 } from 'lucide-react';
 import { CHAPTER_MAP } from '../data/chapters';
+import { useAudioPlayer } from '../contexts/AudioPlayerContext';
 import {
   PRIORITY_TIER_META,
   type ChapterReview,
@@ -24,6 +27,7 @@ import {
   type ReviewProgressRecord,
 } from '../types/quiz';
 import { collectClozeBlankIds } from '../utils/cloze';
+import { buildPointTtsScript } from '../utils/ttsEngine';
 import { ClozeText } from './ClozeText';
 import type { EnrichedConfusionCard } from './ConfusionDrawer';
 import { MindMapTree } from './MindMapTree';
@@ -59,6 +63,7 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
   onTogglePointChecked,
   onToggleChapterChecked,
 }) => {
+  const audio = useAudioPlayer();
   const [clozeEnabled, setClozeEnabled] = useState(false);
   const [revealedBlanks, setRevealedBlanks] = useState<Set<string>>(new Set());
   const [priorityFilter, setPriorityFilter] = useState<'ALL' | 'A+' | 'A' | 'B'>('ALL');
@@ -498,23 +503,52 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
                         </h4>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => onTogglePointChecked(chapterId, pt.id)}
-                        className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-[11px] font-semibold transition active:scale-95 ${
-                          isChecked
-                            ? 'border-[#10B981]/60 bg-[#10B981]/20 text-[#6EE7B7]'
-                            : 'border-[#334155] bg-[#0B1120] text-[#94A3B8] hover:border-[#10B981]/50 hover:text-[#6EE7B7]'
-                        }`}
-                        aria-label={isChecked ? '取消本考点已背打卡' : '打卡本考点已背'}
-                      >
-                        {isChecked ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" />
-                        ) : (
-                          <Circle className="h-3.5 w-3.5" />
-                        )}
-                        <span>{isChecked ? '已背' : '打卡'}</span>
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            audio.speakQuickText(
+                              `pt-${pt.id}`,
+                              pt.title,
+                              buildPointTtsScript(review.chapterTitle, pt)
+                            )
+                          }
+                          aria-label={
+                            audio.quickSpeakingId === `pt-${pt.id}` && audio.isPlaying
+                              ? '停止朗读本考点'
+                              : '朗读本考点'
+                          }
+                          title="TTS 朗读本考点"
+                          className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition active:scale-95 ${
+                            audio.quickSpeakingId === `pt-${pt.id}` && audio.isPlaying
+                              ? 'border-[#38BDF8] bg-[#38BDF8]/20 text-[#7DD3FC]'
+                              : 'border-[#334155] bg-[#0B1120] text-[#94A3B8] hover:border-[#38BDF8]/50 hover:text-[#7DD3FC]'
+                          }`}
+                        >
+                          {audio.quickSpeakingId === `pt-${pt.id}` && audio.isPlaying ? (
+                            <Square className="h-3 w-3 fill-current" />
+                          ) : (
+                            <Volume2 className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onTogglePointChecked(chapterId, pt.id)}
+                          className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border px-2.5 text-[11px] font-semibold transition active:scale-95 ${
+                            isChecked
+                              ? 'border-[#10B981]/60 bg-[#10B981]/20 text-[#6EE7B7]'
+                              : 'border-[#334155] bg-[#0B1120] text-[#94A3B8] hover:border-[#10B981]/50 hover:text-[#6EE7B7]'
+                          }`}
+                          aria-label={isChecked ? '取消本考点已背打卡' : '打卡本考点已背'}
+                        >
+                          {isChecked ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981]" />
+                          ) : (
+                            <Circle className="h-3.5 w-3.5" />
+                          )}
+                          <span>{isChecked ? '已背' : '打卡'}</span>
+                        </button>
+                      </div>
                     </div>
 
                     {/* One-line Summary */}

@@ -1,7 +1,7 @@
 {
   "name": "xigai-quiz-web",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "《习近平新时代中国特色社会主义思想概论》离线暗黑版闭卷刷题与背诵 PWA",
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "sync:banks": "node scripts/sync-banks.mjs",
+    "gen:audio": "python scripts/generate-audio-podcast.py",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -4,6 +4,7 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  Headphones,
   Home,
   PlayCircle,
   Table2,
@@ -21,6 +22,7 @@ interface ChapterReviewViewProps {
   allConfusionCards: EnrichedConfusionCard[];
   onSelectChapter: (nextChapterId: string) => void;
   onStartChapterQuiz: (chapterId: string) => void;
+  onListenChapter: (chapterId: string) => void;
   onTogglePointChecked: (chapterId: string, pointId: string) => void;
   onToggleChapterChecked: (chapterId: string) => void;
   onOpenConfusion: () => void;
@@ -35,6 +37,7 @@ export const ChapterReviewView: React.FC<ChapterReviewViewProps> = ({
   allConfusionCards,
   onSelectChapter,
   onStartChapterQuiz,
+  onListenChapter,
   onTogglePointChecked,
   onToggleChapterChecked,
   onOpenConfusion,
@@ -104,6 +107,15 @@ export const ChapterReviewView: React.FC<ChapterReviewViewProps> = ({
                 title={nextChapter ? `下一章：${nextChapter.shortLabel}` : '已是最后一章'}
               >
                 <ChevronRight className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onListenChapter(chapterId)}
+                className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#38BDF8]/45 bg-[#38BDF8]/15 px-2.5 text-xs font-semibold text-[#7DD3FC] transition hover:bg-[#38BDF8]/25 active:scale-95"
+                title="播放本章 A+ 必背播客"
+              >
+                <Headphones className="h-4 w-4" />
+                <span className="hidden sm:inline">听本章</span>
               </button>
               <button
                 type="button"

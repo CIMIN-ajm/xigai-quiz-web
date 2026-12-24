@@ -269,3 +269,49 @@ export const PRIORITY_TIER_META: Record<
     dotClass: 'bg-[#64748B]',
   },
 };
+
+/* ================= V2.2 Audio Podcast & TTS Schema ================= */
+
+export type AudioEngineKind = 'mp3' | 'tts';
+
+export type SleepTimerMode = 'off' | '15' | '30' | 'track';
+
+export type TtsRhythmMode = 'continuous' | 'selftest';
+
+export interface PodcastPlaylist {
+  id: string;
+  title: string;
+  subtitle: string;
+  engine: AudioEngineKind;
+}
+
+export interface PodcastTrack {
+  id: string;
+  playlistId: string;
+  chapterId?: string;
+  title: string;
+  subtitle: string;
+  file: string;
+  durationSec: number;
+  sizeBytes: number;
+  itemCount: number;
+  scriptText: string;
+}
+
+export interface PodcastManifest {
+  schemaVersion: string;
+  voice: string;
+  updatedAt: string;
+  playlists: PodcastPlaylist[];
+  tracks: PodcastTrack[];
+}
+
+export interface EarDrillItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  promptText: string;
+  answerText: string;
+  trapText: string;
+  scriptText: string;
+}

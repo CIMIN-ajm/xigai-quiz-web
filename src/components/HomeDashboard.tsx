@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   Database,
   Flame,
+  Headphones,
   HelpCircle,
   Layers,
   ListChecks,
@@ -57,6 +58,7 @@ interface HomeDashboardProps {
   onStartPack: (packId: string) => void;
   onOpenChapterReview: (chapterId?: string) => void;
   onOpenMockExam: () => void;
+  onOpenAudio: () => void;
   onOpenConfusion: () => void;
   onOpenBanks: () => void;
   onOpenSync: () => void;
@@ -76,6 +78,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onStartPack,
   onOpenChapterReview,
   onOpenMockExam,
+  onOpenAudio,
   onOpenConfusion,
   onOpenBanks,
   onOpenSync,
@@ -422,6 +425,15 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               badgeClass="bg-[#10B981]/15 text-[#6EE7B7] border-[#10B981]/30"
               icon={<Shuffle className="h-4 w-4 text-[#10B981]" />}
               onClick={() => onStartMode('random10')}
+            />
+            <QuickButton
+              title="随身听背"
+              desc="晓晓播客 + 错题耳磨TTS"
+              count={stats.unknown > 0 ? `错${stats.unknown}` : '25集'}
+              disabled={false}
+              badgeClass="bg-[#38BDF8]/20 text-[#7DD3FC] border-[#38BDF8]/40"
+              icon={<Headphones className="h-4 w-4 text-[#38BDF8]" />}
+              onClick={onOpenAudio}
             />
             <QuickButton
               title="每章重点回顾"

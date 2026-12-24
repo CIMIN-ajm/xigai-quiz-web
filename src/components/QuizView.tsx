@@ -16,10 +16,13 @@ import {
   Lightbulb,
   PenLine,
   Sparkles,
+  Square,
   Star,
   Table2,
+  Volume2,
   XCircle,
 } from 'lucide-react';
+import { useAudioPlayer } from '../contexts/AudioPlayerContext';
 import {
   OBJECTIVE_TYPES,
   QUESTION_TYPE_LABELS,
@@ -30,6 +33,7 @@ import {
   type QuestionProgress,
 } from '../types/quiz';
 import { collectClozeBlankIds } from '../utils/cloze';
+import { buildQuestionTtsScript } from '../utils/ttsEngine';
 import { ClozeText } from './ClozeText';
 
 interface QuizViewProps {
@@ -88,6 +92,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
   onOpenChapterReview,
   hasChapterReview,
 }) => {
+  const audio = useAudioPlayer();
   const total = session.questionIds.length;
   const currentId = session.questionIds[session.currentIndex];
   const question = questionMap[currentId];
@@ -436,8 +441,42 @@ export const QuizView: React.FC<QuizViewProps> = ({
 
         {/* Stem Card */}
         <article className="rounded-2xl border border-[#1E293B] bg-[#131C31] p-4 shadow-card sm:p-5">
-          <div className="text-[16px] font-semibold leading-relaxed text-[#E2E8F0] whitespace-pre-line sm:text-[17px]">
-            {question.stem}
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="min-w-0 flex-1 text-[16px] font-semibold leading-relaxed text-[#E2E8F0] whitespace-pre-line sm:text-[17px]">
+              {question.stem}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const includeAns = isObjective ? submitted : revealedLayer >= 2;
+                audio.speakQuickText(
+                  `q-${question.id}`,
+                  question.stem.slice(0, 24),
+                  buildQuestionTtsScript(question, includeAns)
+                );
+              }}
+              aria-label={
+                audio.quickSpeakingId === `q-${question.id}` && audio.isPlaying
+                  ? '停止朗读本题'
+                  : '朗读本题'
+              }
+              title={
+                (isObjective ? submitted : revealedLayer >= 2)
+                  ? '朗读题干、答案与防坑要点'
+                  : '朗读题干'
+              }
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition active:scale-95 ${
+                audio.quickSpeakingId === `q-${question.id}` && audio.isPlaying
+                  ? 'border-[#38BDF8] bg-[#38BDF8]/20 text-[#7DD3FC]'
+                  : 'border-[#334155] bg-[#0B1120] text-[#94A3B8] hover:border-[#38BDF8]/60 hover:text-[#7DD3FC]'
+              }`}
+            >
+              {audio.quickSpeakingId === `q-${question.id}` && audio.isPlaying ? (
+                <Square className="h-3.5 w-3.5 fill-current" />
+              ) : (
+                <Volume2 className="h-4 w-4" />
+              )}
+            </button>
           </div>
         </article>
 

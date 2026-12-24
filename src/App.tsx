@@ -1,18 +1,21 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AudioPlayerView } from './components/AudioPlayerView';
 import { BankManagerView } from './components/BankManagerView';
 import { ChapterReviewDrawer } from './components/ChapterReviewDrawer';
 import { ChapterReviewView } from './components/ChapterReviewView';
 import { ConfusionDrawer } from './components/ConfusionDrawer';
 import { HomeDashboard } from './components/HomeDashboard';
+import { MiniAudioBar } from './components/MiniAudioBar';
 import { MockExamView } from './components/MockExamView';
 import { QuizView } from './components/QuizView';
 import { SyncCenterModal } from './components/SyncCenterModal';
+import { AudioPlayerProvider, useAudioPlayer } from './contexts/AudioPlayerContext';
 import { CHAPTER_MAP } from './data/chapters';
 import { useQuizApp } from './hooks/useQuizApp';
 import type { ActiveSession, QuickMode } from './types/quiz';
 import { buildQuestionQueue } from './utils/queue';
 
-type Page = 'home' | 'quiz' | 'review' | 'mock_exam' | 'banks';
+type Page = 'home' | 'quiz' | 'review' | 'mock_exam' | 'banks' | 'audio';
 
 const MODE_TITLES: Record<QuickMode, string> = {
   review: '优先复习队列',
@@ -27,7 +30,16 @@ const MODE_TITLES: Record<QuickMode, string> = {
 };
 
 export default function App() {
+  return (
+    <AudioPlayerProvider>
+      <AppShell />
+    </AudioPlayerProvider>
+  );
+}
+
+function AppShell() {
   const app = useQuizApp();
+  const audio = useAudioPlayer();
   const [page, setPage] = useState<Page>('home');
   const [session, setSession] = useState<ActiveSession | null>(null);
   const [reviewChapterId, setReviewChapterId] = useState<string>('ch00');
@@ -115,9 +127,33 @@ export default function App() {
       showToast('当前题库为空，无法生成模拟闭卷卷');
       return;
     }
+    audio.pauseAll();
     setPage('mock_exam');
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [app.activeQuestions.length, showToast]);
+  }, [app.activeQuestions.length, audio, showToast]);
+
+  const handleOpenAudio = useCallback(() => {
+    setPage('audio');
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, []);
+
+  const handleListenChapter = useCallback(
+    (chId: string) => {
+      const ok = audio.playChapterTrack(chId);
+      if (!ok) {
+        showToast('本章音频暂未加载，可前往「随身听背」查看');
+      }
+      setPage('audio');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    },
+    [audio, showToast]
+  );
+
+  useEffect(() => {
+    if (page === 'mock_exam') {
+      audio.pauseAll();
+    }
+  }, [page]);
 
   if (app.loading) {
     return (
@@ -151,6 +187,7 @@ export default function App() {
           onStartPack={handleStartPack}
           onOpenChapterReview={handleOpenChapterReview}
           onOpenMockExam={handleOpenMockExam}
+          onOpenAudio={handleOpenAudio}
           onOpenConfusion={() => setConfusionOpen(true)}
           onOpenBanks={() => setPage('banks')}
           onOpenSync={() => setSyncOpen(true)}
@@ -166,6 +203,7 @@ export default function App() {
           allConfusionCards={app.activeConfusionCards}
           onSelectChapter={setReviewChapterId}
           onStartChapterQuiz={(chId) => handleStartMode('chapter', chId)}
+          onListenChapter={handleListenChapter}
           onTogglePointChecked={app.toggleReviewPointChecked}
           onToggleChapterChecked={app.toggleChapterReviewChecked}
           onOpenConfusion={() => setConfusionOpen(true)}
@@ -202,6 +240,15 @@ export default function App() {
           onExit={() => setPage('home')}
           onMarkQuestionsUnknown={app.markQuestionsUnknown}
           onOpenWrongBook={() => handleStartMode('wrong')}
+          onToast={showToast}
+        />
+      )}
+
+      {page === 'audio' && (
+        <AudioPlayerView
+          questions={app.activeQuestions}
+          progress={app.progress}
+          onBackHome={() => setPage('home')}
           onToast={showToast}
         />
       )}
@@ -249,6 +296,19 @@ export default function App() {
         onApplySync={app.applySyncPayload}
         onResetProgress={app.resetProgress}
       />
+
+      {page !== 'audio' && page !== 'mock_exam' && (
+        <MiniAudioBar
+          onOpenPlayer={handleOpenAudio}
+          bottomOffsetClass={
+            page === 'quiz'
+              ? 'bottom-[116px]'
+              : page === 'review'
+                ? 'bottom-[74px]'
+                : 'bottom-3'
+          }
+        />
+      )}
 
       {toast && (
         <div className="fixed left-1/2 top-16 z-50 -translate-x-1/2 rounded-xl border border-[#38BDF8]/40 bg-[#131C31]/95 px-4 py-2 text-xs font-medium text-[#E2E8F0] shadow-2xl backdrop-blur">
