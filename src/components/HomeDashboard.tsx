@@ -17,12 +17,13 @@ import {
   WifiOff,
   XCircle,
 } from 'lucide-react';
-import { CHAPTERS } from '../data/chapters';
+import { CHAPTER_MAP, CHAPTERS } from '../data/chapters';
 import {
   OBJECTIVE_TYPES,
   PRIORITY_TIER_META,
   SUBJECTIVE_TYPES,
   type ChapterReview,
+  type LoadedPack,
   type Question,
   type QuestionProgress,
   type QuickMode,
@@ -30,6 +31,7 @@ import {
 } from '../types/quiz';
 
 interface HomeDashboardProps {
+  packs: LoadedPack[];
   questions: Question[];
   progress: Record<string, QuestionProgress>;
   chapterReviews: Record<string, ChapterReview>;
@@ -60,6 +62,7 @@ interface HomeDashboardProps {
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
+  packs,
   questions,
   progress,
   chapterReviews,
@@ -113,6 +116,76 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     }
     return map;
   }, [questions, progress]);
+
+  const specialPacks = useMemo(() => {
+    const grouped = new Map<
+      string,
+      {
+        chapterId: string;
+        chapterTitle: string;
+        sourceNote: string;
+        questionIds: Set<string>;
+        cardIds: Set<string>;
+        allMaterial: boolean;
+      }
+    >();
+
+    for (const lp of packs) {
+      if (!lp.enabled) continue;
+      const chId = lp.pack.chapterId;
+      if (CHAPTER_MAP[chId]) continue;
+
+      let entry = grouped.get(chId);
+      if (!entry) {
+        entry = {
+          chapterId: chId,
+          chapterTitle: lp.pack.chapterTitle,
+          sourceNote: lp.pack.sourceNote || '',
+          questionIds: new Set<string>(),
+          cardIds: new Set<string>(),
+          allMaterial: true,
+        };
+        grouped.set(chId, entry);
+      } else if (lp.source === 'local') {
+        entry.chapterTitle = lp.pack.chapterTitle;
+        if (lp.pack.sourceNote) entry.sourceNote = lp.pack.sourceNote;
+      }
+
+      for (const q of lp.pack.questions) {
+        entry.questionIds.add(q.id);
+        if (q.type !== 'material_analysis') {
+          entry.allMaterial = false;
+        }
+      }
+      for (const card of lp.pack.confusionCards || []) {
+        entry.cardIds.add(card.id);
+      }
+    }
+
+    return Array.from(grouped.values()).map((entry) => {
+      const total = entry.questionIds.size;
+      let mastered = 0;
+      let fuzzy = 0;
+      let unknown = 0;
+      for (const qId of entry.questionIds) {
+        const st = progress[qId]?.status ?? 'unseen';
+        if (st === 'mastered') mastered += 1;
+        else if (st === 'fuzzy') fuzzy += 1;
+        else if (st === 'unknown') unknown += 1;
+      }
+      return {
+        chapterId: entry.chapterId,
+        chapterTitle: entry.chapterTitle,
+        sourceNote: entry.sourceNote,
+        total,
+        cardCount: entry.cardIds.size,
+        allMaterial: entry.allMaterial,
+        mastered,
+        fuzzy,
+        unknown,
+      };
+    });
+  }, [packs, progress]);
 
   return (
     <div className="min-h-screen bg-[#0B1120] text-[#E2E8F0] pb-10">
@@ -349,6 +422,111 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             />
           </div>
         </section>
+
+        {/* 2.5 Special Topic Training Zone (auto-detected non-ch00~ch17 packs) */}
+        {specialPacks.length > 0 && (
+          <section aria-label="专题特训">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="h-4 w-4 text-[#F59E0B]" />
+                <h2 className="text-sm font-semibold text-[#E2E8F0]">专题特训</h2>
+                <span className="rounded-full border border-[#F59E0B]/35 bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FCD34D]">
+                  时政 / 专项加练
+                </span>
+              </div>
+              <span className="text-[11px] text-[#94A3B8]">
+                独立于 18 章常规题库 · 自动收录配套防混卡
+              </span>
+            </div>
+
+            <div
+              className={`grid grid-cols-1 gap-2.5 ${
+                specialPacks.length > 1 ? 'md:grid-cols-2' : ''
+              }`}
+            >
+              {specialPacks.map((sp) => {
+                const masteredPct = sp.total > 0 ? (sp.mastered / sp.total) * 100 : 0;
+                const fuzzyPct = sp.total > 0 ? (sp.fuzzy / sp.total) * 100 : 0;
+                const unknownPct = sp.total > 0 ? (sp.unknown / sp.total) * 100 : 0;
+                const countLabel = sp.allMaterial
+                  ? `${sp.total} 题 · 25 分材料大题`
+                  : `${sp.total} 题`;
+
+                return (
+                  <button
+                    key={sp.chapterId}
+                    type="button"
+                    disabled={sp.total === 0}
+                    onClick={() => onStartMode('chapter', sp.chapterId)}
+                    className="group flex w-full flex-col justify-between rounded-2xl border border-[#F59E0B]/55 bg-gradient-to-r from-[#131C31] via-[#1B223C] to-[#131C31] p-4 text-left shadow-card transition hover:border-[#38BDF8] active:scale-[0.99] disabled:opacity-40"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="rounded-md border border-[#F59E0B]/45 bg-[#F59E0B]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#FCD34D]">
+                            专题特训
+                          </span>
+                          <span className="rounded-md border border-[#38BDF8]/35 bg-[#38BDF8]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#7DD3FC]">
+                            {countLabel}
+                          </span>
+                          {sp.cardCount > 0 && (
+                            <span className="rounded-md border border-[#10B981]/35 bg-[#10B981]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#6EE7B7]">
+                              {sp.cardCount} 张防混卡
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-2 text-sm font-bold leading-snug text-[#E2E8F0] sm:text-base">
+                          {sp.chapterTitle}
+                        </h3>
+                        {sp.sourceNote && (
+                          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#94A3B8]">
+                            {sp.sourceNote}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="shrink-0 text-right">
+                        <div className="text-base font-bold tabular-nums text-[#FCD34D] sm:text-lg">
+                          {Math.round(masteredPct)}%
+                        </div>
+                        <div className="text-[10px] text-[#94A3B8]">已掌握</div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 w-full">
+                      <div className="mb-1 flex items-center justify-between text-[10px] text-[#94A3B8]">
+                        <span>
+                          掌握 {sp.mastered} · 模糊 {sp.fuzzy} · 不会 {sp.unknown}
+                        </span>
+                        <span className="font-semibold text-[#38BDF8] group-hover:underline">
+                          进入专刷 →
+                        </span>
+                      </div>
+                      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#0B1120]">
+                        {sp.total > 0 && (
+                          <>
+                            <div
+                              style={{ width: `${masteredPct}%` }}
+                              className="bg-[#10B981] transition-all"
+                            />
+                            <div
+                              style={{ width: `${fuzzyPct}%` }}
+                              className="bg-[#F59E0B] transition-all"
+                            />
+                            <div
+                              style={{ width: `${unknownPct}%` }}
+                              className="bg-[#F43F5E] transition-all"
+                            />
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
 
         {/* 3. 18-Unit Dual-Entry Mastery Heatmap Grid */}
         <section aria-label="章节掌握度热力图">

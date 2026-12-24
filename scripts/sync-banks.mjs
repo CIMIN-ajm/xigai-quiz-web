@@ -33,6 +33,18 @@ const VALID_TYPES = new Set([
 
 const VALID_PRIORITIES = new Set(['A+', 'A', 'B']);
 
+function isStandardChapterId(chapterId = '') {
+  return /^ch(0\d|1[0-7])$/i.test(chapterId.trim());
+}
+
+function isSpecialChapterId(chapterId = '') {
+  return /^special_[a-z0-9_-]+$/i.test(chapterId.trim());
+}
+
+function isValidChapterId(chapterId = '') {
+  return isStandardChapterId(chapterId) || isSpecialChapterId(chapterId);
+}
+
 function parseArgs(argv) {
   const args = argv.slice(2);
   let sourceDir = process.env.XIGAI_BANKS_DIR || '';
@@ -83,6 +95,9 @@ function validatePack(raw, fileName) {
       errors.push(`缺少必填顶层字符串字段: ${key}`);
     }
   }
+  if (typeof raw.chapterId === 'string' && raw.chapterId.trim() && !isValidChapterId(raw.chapterId)) {
+    errors.push(`chapterId 格式不合法（应为 ch00~ch17 或 special_*）: ${raw.chapterId}`);
+  }
 
   if (!Array.isArray(raw.questions)) {
     errors.push('缺少必填数组字段: questions');
@@ -110,6 +125,9 @@ function validatePack(raw, fileName) {
       if (typeof q.stem !== 'string' || !q.stem.trim()) {
         errors.push(`${prefix} (${q.id || 'unknown'}) 缺少题干 stem`);
       }
+      if (typeof q.chapterId === 'string' && q.chapterId.trim() && !isValidChapterId(q.chapterId)) {
+        errors.push(`${prefix} (${q.id || 'unknown'}) chapterId 格式不合法: ${q.chapterId}`);
+      }
       if (q.answer === undefined || q.answer === null || q.answer === '') {
         errors.push(`${prefix} (${q.id || 'unknown'}) 缺少标准答案 answer`);
       }
@@ -132,6 +150,7 @@ function validatePack(raw, fileName) {
 function chapterOrder(chapterId = '') {
   const m = /^ch(\d+)$/i.exec(chapterId.trim());
   if (m) return Number.parseInt(m[1], 10);
+  if (isSpecialChapterId(chapterId)) return 500;
   return 999;
 }
 
@@ -252,6 +271,7 @@ function main() {
       questionCount: qCount,
       confusionCardCount: cCount,
       isDemo: fileName.startsWith('_schema_and_demo') || parsed.packId.includes('demo'),
+      isSpecial: isSpecialChapterId(parsed.chapterId),
     });
   }
 

@@ -21,6 +21,18 @@ const VALID_TYPES = new Set([
 ]);
 const VALID_PRIORITIES = new Set(['A+', 'A', 'B']);
 
+function isStandardChapterId(chapterId = '') {
+  return /^ch(0\d|1[0-7])$/i.test(chapterId.trim());
+}
+
+function isSpecialChapterId(chapterId = '') {
+  return /^special_[a-z0-9_-]+$/i.test(chapterId.trim());
+}
+
+function isValidChapterId(chapterId = '') {
+  return isStandardChapterId(chapterId) || isSpecialChapterId(chapterId);
+}
+
 const allFiles = fs
   .readdirSync(BANKS_DIR)
   .filter((f) => f.endsWith('.json'))
@@ -47,6 +59,11 @@ for (const f of files) {
   const byPrio = {};
   let packWarns = 0;
 
+  if (!isValidChapterId(pack.chapterId || '')) {
+    warnings.push(`[CH-ID] ${f}: invalid pack.chapterId=${JSON.stringify(pack.chapterId)}`);
+    packWarns++;
+  }
+
   for (const q of qs) {
     byType[q.type] = (byType[q.type] || 0) + 1;
     byPrio[q.priority] = (byPrio[q.priority] || 0) + 1;
@@ -69,6 +86,9 @@ for (const f of files) {
 
     if (q.chapterId !== pack.chapterId) {
       warnings.push(`[CH-MISMATCH] ${f} ${q.id}: q.chapterId=${q.chapterId} vs pack=${pack.chapterId}`);
+      packWarns++;
+    } else if (!isValidChapterId(q.chapterId || '')) {
+      warnings.push(`[CH-ID] ${f} ${q.id}: invalid q.chapterId=${JSON.stringify(q.chapterId)}`);
       packWarns++;
     }
 
@@ -176,7 +196,11 @@ for (const f of files) {
 }
 
 console.table(rows);
-console.log(`TOTAL: packs=${files.length}, questions=${totalQ}, cards=${totalC}, warnings=${warnings.length}`);
+const chapterPackCount = rows.filter((r) => isStandardChapterId(r.ch)).length;
+const specialPackCount = rows.filter((r) => isSpecialChapterId(r.ch)).length;
+console.log(
+  `TOTAL: packs=${files.length} (chapters=${chapterPackCount}, special=${specialPackCount}), questions=${totalQ}, cards=${totalC}, warnings=${warnings.length}`
+);
 if (warnings.length > 0) {
   console.log('\n--- WARNINGS ---');
   for (const w of warnings) {

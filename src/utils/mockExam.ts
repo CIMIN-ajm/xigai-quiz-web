@@ -124,8 +124,9 @@ function pickStratified(
 
   const scoreChapter = (chId: string) => {
     const meta = CHAPTER_MAP[chId];
-    const tierBonus =
-      meta?.priorityTier === 'core'
+    const tierBonus = /^special_/i.test(chId)
+      ? 0.4
+      : meta?.priorityTier === 'core'
         ? 0.45
         : meta?.priorityTier === 'high'
           ? 0.35

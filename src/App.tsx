@@ -63,9 +63,10 @@ export default function App() {
       }
       const title =
         mode === 'chapter' && chapterId
-          ? `${CHAPTER_MAP[chapterId]?.shortLabel ?? chapterId} · ${
-              CHAPTER_MAP[chapterId]?.title.replace(/^导论：/, '') ?? ''
-            }`
+          ? CHAPTER_MAP[chapterId]
+            ? `${CHAPTER_MAP[chapterId].shortLabel} · ${CHAPTER_MAP[chapterId].title.replace(/^导论：/, '')}`
+            : (app.allPacks.find((p) => p.pack.chapterId === chapterId)?.pack.chapterTitle ??
+                chapterId)
           : MODE_TITLES[mode];
       setSession({
         title,
@@ -77,7 +78,7 @@ export default function App() {
       setPage('quiz');
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     },
-    [app.activeQuestions, app.progress, showToast]
+    [app.activeQuestions, app.allPacks, app.progress, showToast]
   );
 
   const handleOpenChapterReview = useCallback((chapterId?: string) => {
@@ -116,6 +117,7 @@ export default function App() {
 
       {page === 'home' && (
         <HomeDashboard
+          packs={app.allPacks}
           questions={app.activeQuestions}
           progress={app.progress}
           chapterReviews={app.chapterReviews}
@@ -168,6 +170,7 @@ export default function App() {
           onSaveSelfNote={app.saveSelfNote}
           onOpenConfusion={() => setConfusionOpen(true)}
           onOpenChapterReview={(chId) => setQuizReviewDrawerChapterId(chId)}
+          hasChapterReview={(chId) => Boolean(app.chapterReviews[chId])}
         />
       )}
 

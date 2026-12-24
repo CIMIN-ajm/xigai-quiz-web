@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-23T15:54:45.686Z",
+  "generatedAt": "2026-12-24T01:53:25.774Z",
   "reviewFile": "data/chapter-reviews.json",
-  "totalPacks": 18,
-  "totalQuestions": 468,
-  "totalConfusionCards": 54,
+  "totalPacks": 19,
+  "totalQuestions": 472,
+  "totalConfusionCards": 58,
   "packs": [
     {
       "packId": "xigai-2026-ch00",
@@ -18,7 +18,8 @@
       "sourceNote": "依据2026级官方考试范围、2023版教材(P1-12)及已审查核心资料校准；包含导论全考点正式题库（替代demo包）",
       "questionCount": 28,
       "confusionCardCount": 4,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch01",
@@ -32,7 +33,8 @@
       "sourceNote": "依据2026级官方考试范围与2023版教材(P14-34)及已审查核心资料校准；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 3,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch02",
@@ -46,7 +48,8 @@
       "sourceNote": "依据2026级官方考试范围、2023版教材(P35-55)、已审查核心资料及26级官方新增内容（阶梯式发展、全球南方现代化、《十五五规划建议》核实定位与六原则）校准；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 4,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch03",
@@ -60,7 +63,8 @@
       "sourceNote": "依据2026级官方考试范围、2023版教材(P56-73)、课堂重点及2026年6月习近平党建思想官方新增内容校准；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 3,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch04",
@@ -74,7 +78,8 @@
       "sourceNote": "依据2026级官方考试范围与2023版教材(P74-90)及已审查核心资料校准；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 3,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch05",
@@ -88,7 +93,8 @@
       "sourceNote": "依据2026级官方考试范围、2023版教材(P91-111)及党的二十届三中全会《决定》官方新增要点校准；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 4,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch06",
@@ -102,7 +108,8 @@
       "sourceNote": "依据2026级官方考试范围、2023版教材(P112-134)、课堂重点及新质生产力、二十届三中/四中全会与十五五规划建议官方新增表述校准；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 3,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch07",
@@ -116,7 +123,8 @@
       "sourceNote": "依据2026级官方考试范围（含国家科学技术奖励大会、两院院士大会、中国科协第十一次全国代表大会讲话精神官方新增）与2023版教材(P135-156)及已审查核心资料校准；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 3,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch08",
@@ -130,7 +138,8 @@
       "sourceNote": "依据2026级官方考试范围、2023版教材(P157-181)及已审查核心资料校准；标注“25级回忆”仅用于训练深度参考，不代表必考预测；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 4,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch09",
@@ -144,7 +153,8 @@
       "sourceNote": "依据2026级官方考试范围、2023版教材(P182-199)及《习近平法治思想学习纲要（2025年版）》“十二个坚持”官方新增内容校准；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 4,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch10",
@@ -158,7 +168,8 @@
       "sourceNote": "依据2026级官方考试范围（线上MOOC章节）、2023版教材(P200-223)及2023年10月全国宣传思想文化工作会议习近平文化思想官方新增内容校准；供习概刷题网站直接导入",
       "questionCount": 21,
       "confusionCardCount": 2,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch11",
@@ -172,7 +183,8 @@
       "sourceNote": "依据2026级官方考试范围、2023版教材(P224-239)、25级同类深度重点（共建共治共享）及已审查核心资料校准",
       "questionCount": 28,
       "confusionCardCount": 4,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch12",
@@ -186,7 +198,8 @@
       "sourceNote": "依据2026级官方考试范围与2023版教材(P241-258)及已审查核心资料校准；第十二章虽标为MOOC章节但仍在正式考试重点内；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 4,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch13",
@@ -200,7 +213,8 @@
       "sourceNote": "依据2026级官方考试范围与2023版教材(P259-275)校准；包含单选10题、判断8题、防混多选加练5题（标注为加练题型，非26级正式题型）、简答3题、材料分析1题（共27题）及2张防混对比卡片。",
       "questionCount": 27,
       "confusionCardCount": 2,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch14",
@@ -214,7 +228,8 @@
       "sourceNote": "依据2026级官方考试范围（线上MOOC章节）与2023版教材(P277-295)校准；供习概刷题网站直接导入",
       "questionCount": 18,
       "confusionCardCount": 1,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch15",
@@ -228,7 +243,8 @@
       "sourceNote": "依据2026级官方考试范围（线上MOOC章节）与2023版教材(P296-314)校准；供习概刷题网站直接导入",
       "questionCount": 19,
       "confusionCardCount": 1,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch16",
@@ -242,7 +258,8 @@
       "sourceNote": "依据2026级官方考试范围（线上MOOC章节）与2023版教材(P315-336)校准；供习概刷题网站直接导入",
       "questionCount": 19,
       "confusionCardCount": 1,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
     },
     {
       "packId": "xigai-2026-ch17",
@@ -256,7 +273,23 @@
       "sourceNote": "依据2026级官方考试范围、2023版教材(P337-361)、已审查核心资料及2026年10月党的二十届五中全会《中共中央关于持之以恒推进全面从严治党若干重大问题的决定》官方新增要点校准；供习概刷题网站直接导入",
       "questionCount": 28,
       "confusionCardCount": 4,
-      "isDemo": false
+      "isDemo": false,
+      "isSpecial": false
+    },
+    {
+      "packId": "xigai-2026-special-current-affairs-ma",
+      "file": "data/banks/special_2026_current_affairs_material_bank.json",
+      "fileName": "special_2026_current_affairs_material_bank.json",
+      "schemaVersion": "1.0",
+      "subject": "习概",
+      "chapterId": "special_2026_ma",
+      "chapterTitle": "专题：2026时政热点（APEC深圳峰会·十五五·五中全会）材料分析专项",
+      "updatedAt": "2026-12-23",
+      "sourceNote": "依据2026级官方考试范围、2023版教材及2026年11月深圳APEC峰会、2026年全国两会“十五五”规划纲要、2026年10月党的二十届五中全会、2026年12月中央经济工作会议最新时政校准；含4道25分标准材料分析大题及4张防混对比卡片，供习概刷题网站直接导入",
+      "questionCount": 4,
+      "confusionCardCount": 4,
+      "isDemo": false,
+      "isSpecial": true
     }
   ]
 }

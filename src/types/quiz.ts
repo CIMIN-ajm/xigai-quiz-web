@@ -74,6 +74,7 @@ export interface ManifestPackEntry {
   questionCount: number;
   confusionCardCount: number;
   isDemo?: boolean;
+  isSpecial?: boolean;
 }
 
 export interface BankManifest {

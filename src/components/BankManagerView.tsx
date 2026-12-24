@@ -11,6 +11,7 @@ import {
   Power,
   Trash2,
 } from 'lucide-react';
+import { CHAPTER_MAP } from '../data/chapters';
 import type { LoadedPack, QuestionPack } from '../types/quiz';
 import { validateQuestionBankJson } from '../utils/validator';
 
@@ -281,6 +282,11 @@ export const BankManagerView: React.FC<BankManagerViewProps> = ({
                         >
                           {item.source === 'builtin' ? '站点内置' : '本地导入'}
                         </span>
+                        {!CHAPTER_MAP[pack.chapterId] && (
+                          <span className="rounded-full border border-[#F59E0B]/35 bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FCD34D]">
+                            专题特训
+                          </span>
+                        )}
                         {item.isDemo && (
                           <span className="rounded-full bg-[#F59E0B]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FCD34D]">
                             验证样例

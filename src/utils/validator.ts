@@ -16,6 +16,7 @@ const VALID_TYPES = new Set<QuestionType>([
 ]);
 
 const VALID_PRIORITIES = new Set<Priority>(['A+', 'A', 'B']);
+const STANDARD_OR_SPECIAL_CHAPTER_RE = /^(ch(0\d|1[0-7])|special_[a-z0-9_-]+)$/i;
 
 export interface ValidationResult {
   ok: boolean;
@@ -54,8 +55,11 @@ function validateSinglePack(raw: unknown, label: string): {
   }
 
   const packId = reqStr('packId', '题库包唯一标识');
-  const chapterId = reqStr('chapterId', '章节编号，如 ch00/ch01');
-  const chapterTitle = reqStr('chapterTitle', '章节标题');
+  const chapterId = reqStr('chapterId', '章节或专题编号，如 ch00/ch01 或 special_2026_ma');
+  if (chapterId && !STANDARD_OR_SPECIAL_CHAPTER_RE.test(chapterId)) {
+    warnings.push(`${label}：chapterId「${chapterId}」不是标准 ch00~ch17 或 special_* 编号，将按专题包方式兼容导入`);
+  }
+  const chapterTitle = reqStr('chapterTitle', '章节或专题标题');
   const subject = typeof obj.subject === 'string' && obj.subject.trim() ? obj.subject.trim() : '习概';
   const updatedAt = typeof obj.updatedAt === 'string' ? obj.updatedAt.trim() : new Date().toISOString().slice(0, 10);
   const sourceNote = typeof obj.sourceNote === 'string' ? obj.sourceNote.trim() : '';

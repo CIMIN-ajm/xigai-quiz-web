@@ -48,6 +48,7 @@ interface QuizViewProps {
   onSaveSelfNote: (questionId: string, note: string) => void;
   onOpenConfusion: () => void;
   onOpenChapterReview: (chapterId: string) => void;
+  hasChapterReview: (chapterId: string) => boolean;
 }
 
 function priorityBadgeStyle(priority: Priority): string {
@@ -85,6 +86,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
   onSaveSelfNote,
   onOpenConfusion,
   onOpenChapterReview,
+  hasChapterReview,
 }) => {
   const total = session.questionIds.length;
   const currentId = session.questionIds[session.currentIndex];
@@ -343,16 +345,18 @@ export const QuizView: React.FC<QuizViewProps> = ({
                   className={`h-4 w-4 ${currentProgress?.starred ? 'fill-[#F59E0B]' : ''}`}
                 />
               </button>
-              <button
-                type="button"
-                onClick={() => onOpenChapterReview(question.chapterId)}
-                className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#38BDF8]/40 bg-[#131C31] px-2 text-xs font-medium text-[#7DD3FC] transition hover:border-[#38BDF8] active:scale-95 sm:px-2.5"
-                title="查看本章重点知识回顾（不丢失当前作答）"
-              >
-                <BookOpen className="h-4 w-4" />
-                <span className="sm:hidden">回顾</span>
-                <span className="hidden sm:inline">本章回顾</span>
-              </button>
+              {hasChapterReview(question.chapterId) && (
+                <button
+                  type="button"
+                  onClick={() => onOpenChapterReview(question.chapterId)}
+                  className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#38BDF8]/40 bg-[#131C31] px-2 text-xs font-medium text-[#7DD3FC] transition hover:border-[#38BDF8] active:scale-95 sm:px-2.5"
+                  title="查看本章重点知识回顾（不丢失当前作答）"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  <span className="sm:hidden">回顾</span>
+                  <span className="hidden sm:inline">本章回顾</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onOpenConfusion}
