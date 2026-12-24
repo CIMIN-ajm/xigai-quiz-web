@@ -8,6 +8,7 @@ import { HomeDashboard } from './components/HomeDashboard';
 import { MiniAudioBar } from './components/MiniAudioBar';
 import { MockExamView } from './components/MockExamView';
 import { QuizView } from './components/QuizView';
+import { SplashScreen } from './components/SplashScreen';
 import { SyncCenterModal } from './components/SyncCenterModal';
 import { AudioPlayerProvider, useAudioPlayer } from './contexts/AudioPlayerContext';
 import { CHAPTER_MAP } from './data/chapters';
@@ -30,9 +31,13 @@ const MODE_TITLES: Record<QuickMode, string> = {
 };
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
+  const handleSplashFinish = useCallback(() => setShowSplash(false), []);
+
   return (
     <AudioPlayerProvider>
       <AppShell />
+      {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
     </AudioPlayerProvider>
   );
 }
