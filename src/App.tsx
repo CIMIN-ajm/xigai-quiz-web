@@ -17,6 +17,7 @@ type Page = 'home' | 'quiz' | 'review' | 'mock_exam' | 'banks';
 const MODE_TITLES: Record<QuickMode, string> = {
   review: '优先复习队列',
   wrong: '错题本（只刷“不会”）',
+  recall25: '25级真题回忆专项',
   a_plus: 'A+ 高频考点专刷',
   objective: '客观题防坑专练',
   subjective: '主观题三层背诵',
@@ -81,6 +82,26 @@ export default function App() {
     [app.activeQuestions, app.allPacks, app.progress, showToast]
   );
 
+  const handleStartPack = useCallback(
+    (packId: string) => {
+      const target = app.allPacks.find((p) => p.pack.packId === packId && p.enabled);
+      if (!target || target.pack.questions.length === 0) {
+        showToast('该专题题包暂无可用题目');
+        return;
+      }
+      setSession({
+        title: target.pack.chapterTitle,
+        mode: 'chapter',
+        questionIds: target.pack.questions.map((q) => q.id),
+        currentIndex: 0,
+      });
+      setQuizReviewDrawerChapterId(null);
+      setPage('quiz');
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    },
+    [app.allPacks, showToast]
+  );
+
   const handleOpenChapterReview = useCallback((chapterId?: string) => {
     if (chapterId) {
       setReviewChapterId(chapterId);
@@ -127,6 +148,7 @@ export default function App() {
           confusionCount={app.activeConfusionCards.length}
           isOnline={app.isOnline}
           onStartMode={handleStartMode}
+          onStartPack={handleStartPack}
           onOpenChapterReview={handleOpenChapterReview}
           onOpenMockExam={handleOpenMockExam}
           onOpenConfusion={() => setConfusionOpen(true)}

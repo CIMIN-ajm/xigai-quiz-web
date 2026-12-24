@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   Flame,
+  GitBranch,
   Lightbulb,
   Search,
   Sparkles,
@@ -25,6 +26,9 @@ import {
 import { collectClozeBlankIds } from '../utils/cloze';
 import { ClozeText } from './ClozeText';
 import type { EnrichedConfusionCard } from './ConfusionDrawer';
+import { MindMapTree } from './MindMapTree';
+
+export type ReviewTab = 'points' | 'mindmap' | 'traps';
 
 interface ChapterReviewContentProps {
   chapterId: string;
@@ -60,6 +64,7 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
   const [priorityFilter, setPriorityFilter] = useState<'ALL' | 'A+' | 'A' | 'B'>('ALL');
   const [query, setQuery] = useState('');
   const [expandedStandardIds, setExpandedStandardIds] = useState<Set<string>>(new Set());
+  const [activeTab, setActiveTab] = useState<ReviewTab>('points');
 
   // Reset search/blank reveal when switching chapters
   useEffect(() => {
@@ -67,6 +72,29 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
     setExpandedStandardIds(new Set());
     setQuery('');
   }, [chapterId]);
+
+  const chapterKeywords = useMemo(() => {
+    const set = new Set<string>();
+    for (const pt of review?.highYieldPoints || []) {
+      for (const kw of pt.keywords || []) {
+        if (kw && kw.trim().length >= 2) set.add(kw.trim());
+      }
+    }
+    return Array.from(set);
+  }, [review]);
+
+  const mindMapCount = useMemo(() => {
+    let count = 0;
+    const walk = (nodes?: ChapterReview['mindMap']) => {
+      if (!nodes) return;
+      for (const n of nodes) {
+        count += 1;
+        walk(n.children);
+      }
+    };
+    walk(review?.mindMap);
+    return count;
+  }, [review]);
 
   const chapterMeta = CHAPTER_MAP[chapterId];
   const tierKey = review?.priorityTier ?? chapterMeta?.priorityTier ?? 'standard';
@@ -237,6 +265,53 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
         </p>
       </section>
 
+      {/* 1.5 Segmented Tab Switcher: 核心考点 | 思维导图 | 防坑与新增 */}
+      <nav
+        aria-label="回顾视图切换"
+        className="grid grid-cols-3 gap-1 rounded-2xl border border-[#1E293B] bg-[#131C31] p-1"
+      >
+        <button
+          type="button"
+          onClick={() => setActiveTab('points')}
+          className={`flex h-9 items-center justify-center gap-1 rounded-xl text-xs font-bold transition ${
+            activeTab === 'points'
+              ? 'bg-[#38BDF8] text-[#0B1120] shadow-sm'
+              : 'text-[#94A3B8] hover:text-[#E2E8F0]'
+          }`}
+        >
+          <Sparkles className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">核心考点</span>
+          <span className="text-[10px] opacity-80">{allPoints.length}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('mindmap')}
+          className={`flex h-9 items-center justify-center gap-1 rounded-xl text-xs font-bold transition ${
+            activeTab === 'mindmap'
+              ? 'bg-[#38BDF8] text-[#0B1120] shadow-sm'
+              : 'text-[#94A3B8] hover:text-[#E2E8F0]'
+          }`}
+        >
+          <GitBranch className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">思维导图</span>
+          {mindMapCount > 0 && (
+            <span className="text-[10px] opacity-80">{mindMapCount}</span>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('traps')}
+          className={`flex h-9 items-center justify-center gap-1 rounded-xl text-xs font-bold transition ${
+            activeTab === 'traps'
+              ? 'bg-[#38BDF8] text-[#0B1120] shadow-sm'
+              : 'text-[#94A3B8] hover:text-[#E2E8F0]'
+          }`}
+        >
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">{compact ? '防坑' : '防坑与新增'}</span>
+        </button>
+      </nav>
+
       {/* 2. Cloze + Priority Filter + Search Control Toolbar */}
       <section className="rounded-2xl border border-[#1E293B] bg-[#131C31] p-3.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -278,7 +353,8 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
             )}
           </div>
 
-          {/* Priority Filter: Quick "只看 A+ 必背" + A/B pills */}
+          {/* Priority Filter: Quick "只看 A+ 必背" + A/B pills (only on points tab) */}
+          {activeTab === 'points' && (
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
@@ -307,9 +383,11 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
               </button>
             ))}
           </div>
+          )}
         </div>
 
-        {/* Keyword Search */}
+        {/* Keyword Search (points & traps tabs; mindmap has its own integrated search) */}
+        {activeTab !== 'mindmap' && (
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]" />
           <input
@@ -330,9 +408,23 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
             </button>
           )}
         </div>
+        )}
       </section>
 
+      {/* MindMap Tab Content */}
+      {activeTab === 'mindmap' && (
+        <MindMapTree
+          chapterId={chapterId}
+          nodes={review.mindMap || []}
+          keywords={chapterKeywords}
+          clozeEnabled={clozeEnabled}
+          revealedBlanks={revealedBlanks}
+          onToggleBlank={handleToggleBlank}
+        />
+      )}
+
       {/* 3. High-Yield Points Cards */}
+      {activeTab === 'points' && (
       <section aria-label="核心考点清单" className="space-y-3">
         <div className="flex items-center justify-between px-0.5">
           <h3 className="flex items-center gap-1.5 text-sm font-bold text-[#E2E8F0]">
@@ -515,9 +607,10 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
           </div>
         )}
       </section>
+      )}
 
       {/* 4. High-Frequency Traps (Wrong vs Correct + Note) */}
-      {filteredTraps.length > 0 && (
+      {activeTab === 'traps' && filteredTraps.length > 0 && (
         <section aria-label="本章高频防坑对照" className="space-y-2.5">
           <h3 className="flex items-center gap-1.5 px-0.5 text-sm font-bold text-[#FDA4AF]">
             <AlertTriangle className="h-4 w-4 text-[#F43F5E]" />
@@ -555,7 +648,7 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
       )}
 
       {/* 5. 26-Level Official Additions (Amber-highlighted when present) */}
-      {filteredAdditions.length > 0 && (
+      {activeTab === 'traps' && filteredAdditions.length > 0 && (
         <section
           aria-label="26级官方新增与理论更新"
           className="rounded-2xl border border-[#F59E0B]/55 bg-[#F59E0B]/10 p-4 shadow-card space-y-2.5"
@@ -581,7 +674,7 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
       )}
 
       {/* 6. Memorization Tips */}
-      {filteredTips.length > 0 && (
+      {activeTab === 'traps' && filteredTips.length > 0 && (
         <section
           aria-label="考前速记口诀"
           className="rounded-2xl border border-[#10B981]/35 bg-[#131C31] p-4 shadow-card space-y-2"
@@ -602,7 +695,7 @@ export const ChapterReviewContent: React.FC<ChapterReviewContentProps> = ({
       )}
 
       {/* 7. Linked Chapter Confusion Cards */}
-      {chapterConfusionCards.length > 0 && (
+      {activeTab === 'traps' && chapterConfusionCards.length > 0 && (
         <section aria-label="本章联动易混对照表" className="space-y-2.5">
           <h3 className="flex items-center gap-1.5 px-0.5 text-sm font-bold text-[#FCD34D]">
             <Table2 className="h-4 w-4 text-[#F59E0B]" />

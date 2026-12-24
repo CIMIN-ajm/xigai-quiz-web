@@ -58,6 +58,8 @@ export function buildQuestionQueue(
 
   if (mode === 'wrong') {
     pool = pool.filter((q) => getStatus(progress, q.id) === 'unknown');
+  } else if (mode === 'recall25') {
+    pool = pool.filter((q) => (q.sourceTags || []).includes('25级回忆'));
   } else if (mode === 'a_plus') {
     pool = pool.filter((q) => q.priority === 'A+');
   } else if (mode === 'objective') {

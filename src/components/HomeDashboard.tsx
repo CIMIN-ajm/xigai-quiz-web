@@ -54,6 +54,7 @@ interface HomeDashboardProps {
   confusionCount: number;
   isOnline: boolean;
   onStartMode: (mode: QuickMode, chapterId?: string) => void;
+  onStartPack: (packId: string) => void;
   onOpenChapterReview: (chapterId?: string) => void;
   onOpenMockExam: () => void;
   onOpenConfusion: () => void;
@@ -72,6 +73,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   confusionCount,
   isOnline,
   onStartMode,
+  onStartPack,
   onOpenChapterReview,
   onOpenMockExam,
   onOpenConfusion,
@@ -82,16 +84,19 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     let aPlus = 0;
     let obj = 0;
     let subj = 0;
+    let recall25 = 0;
     for (const q of questions) {
       if (q.priority === 'A+') aPlus += 1;
       if (OBJECTIVE_TYPES.has(q.type)) obj += 1;
       if (SUBJECTIVE_TYPES.has(q.type)) subj += 1;
+      if ((q.sourceTags || []).includes('25级回忆')) recall25 += 1;
     }
     return {
       review: stats.unknown + stats.fuzzy + stats.unseen,
       aPlus,
       obj,
       subj,
+      recall25,
       random10: Math.min(10, questions.length),
     };
   }, [questions, stats]);
@@ -121,6 +126,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     const grouped = new Map<
       string,
       {
+        packId: string;
         chapterId: string;
         chapterTitle: string;
         sourceNote: string;
@@ -135,9 +141,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
       const chId = lp.pack.chapterId;
       if (CHAPTER_MAP[chId]) continue;
 
-      let entry = grouped.get(chId);
+      let entry = grouped.get(lp.pack.packId);
       if (!entry) {
         entry = {
+          packId: lp.pack.packId,
           chapterId: chId,
           chapterTitle: lp.pack.chapterTitle,
           sourceNote: lp.pack.sourceNote || '',
@@ -145,7 +152,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           cardIds: new Set<string>(),
           allMaterial: true,
         };
-        grouped.set(chId, entry);
+        grouped.set(lp.pack.packId, entry);
       } else if (lp.source === 'local') {
         entry.chapterTitle = lp.pack.chapterTitle;
         if (lp.pack.sourceNote) entry.sourceNote = lp.pack.sourceNote;
@@ -174,6 +181,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
         else if (st === 'unknown') unknown += 1;
       }
       return {
+        packId: entry.packId,
         chapterId: entry.chapterId,
         chapterTitle: entry.chapterTitle,
         sourceNote: entry.sourceNote,
@@ -376,6 +384,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               onClick={() => onStartMode('wrong')}
             />
             <QuickButton
+              title="25级回忆专项"
+              desc="七大主题高深度变式"
+              count={modeCounts.recall25}
+              badgeClass="bg-[#A855F7]/20 text-[#D8B4FE] border-[#A855F7]/40"
+              icon={<Sparkles className="h-4 w-4 text-[#C084FC]" />}
+              onClick={() => onStartMode('recall25')}
+            />
+            <QuickButton
               title="只刷 A+ 高频"
               desc="第一轮必拿主干考点"
               count={modeCounts.aPlus}
@@ -454,10 +470,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
                 return (
                   <button
-                    key={sp.chapterId}
+                    key={sp.packId}
                     type="button"
                     disabled={sp.total === 0}
-                    onClick={() => onStartMode('chapter', sp.chapterId)}
+                    onClick={() => onStartPack(sp.packId)}
                     className="group flex w-full flex-col justify-between rounded-2xl border border-[#F59E0B]/55 bg-gradient-to-r from-[#131C31] via-[#1B223C] to-[#131C31] p-4 text-left shadow-card transition hover:border-[#38BDF8] active:scale-[0.99] disabled:opacity-40"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -612,8 +628,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenChapterReview(ch.id)}
-                      aria-label={`进入${ch.shortLabel}重点知识回顾`}
-                      title={`${ch.shortLabel} · 重点知识回顾`}
+                      aria-label={`进入${ch.shortLabel}重点回顾与思维导图`}
+                      title={`${ch.shortLabel} · 重点回顾 & 思维导图`}
                       className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition active:scale-90 ${
                         revChecked
                           ? 'border-[#10B981]/60 bg-[#10B981]/20 text-[#6EE7B7]'

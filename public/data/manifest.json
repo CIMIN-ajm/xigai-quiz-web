@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-24T01:53:25.774Z",
+  "generatedAt": "2026-12-24T04:55:37.313Z",
   "reviewFile": "data/chapter-reviews.json",
-  "totalPacks": 19,
-  "totalQuestions": 472,
+  "totalPacks": 22,
+  "totalQuestions": 596,
   "totalConfusionCards": 58,
   "packs": [
     {
@@ -275,6 +275,51 @@
       "confusionCardCount": 4,
       "isDemo": false,
       "isSpecial": false
+    },
+    {
+      "packId": "xigai-2026-mock-set1",
+      "file": "data/banks/mock_kimi_set1_question_bank.json",
+      "fileName": "mock_kimi_set1_question_bank.json",
+      "schemaVersion": "1.0",
+      "subject": "习概",
+      "chapterId": "special_mock_kimi_a",
+      "chapterTitle": "专题：Kimi 完整模拟卷（第一套 · A卷）",
+      "updatedAt": "2026-12-24",
+      "sourceNote": "源自 Kimi 已终审《06_完整模拟卷_第一套.md》，共 41 题（单选15/防混多选10/判断10/简答4/论述1/材料1）。多选仅作防混加练，不进入100分正式模拟卷。",
+      "questionCount": 41,
+      "confusionCardCount": 0,
+      "isDemo": false,
+      "isSpecial": true
+    },
+    {
+      "packId": "xigai-2026-mock-set2",
+      "file": "data/banks/mock_kimi_set2_question_bank.json",
+      "fileName": "mock_kimi_set2_question_bank.json",
+      "schemaVersion": "1.0",
+      "subject": "习概",
+      "chapterId": "special_mock_kimi_b",
+      "chapterTitle": "专题：Kimi 完整模拟卷（第二套 · B卷）",
+      "updatedAt": "2026-12-24",
+      "sourceNote": "源自 Kimi 已终审《06_完整模拟卷_第二套.md》，共 41 题（单选15/防混多选10/判断10/简答4/论述1/材料1）。多选仅作防混加练，不进入100分正式模拟卷。",
+      "questionCount": 41,
+      "confusionCardCount": 0,
+      "isDemo": false,
+      "isSpecial": true
+    },
+    {
+      "packId": "xigai-2026-recall25",
+      "file": "data/banks/special_25recall_question_bank.json",
+      "fileName": "special_25recall_question_bank.json",
+      "schemaVersion": "1.0",
+      "subject": "习概",
+      "chapterId": "special_25recall",
+      "chapterTitle": "专题：25级真题回忆七大主题专项与变式训练（42题）",
+      "updatedAt": "2026-12-24",
+      "sourceNote": "源自 Kimi 已终审《07_25级真题回忆专项与变式训练.md》，共42题（单选14/判断14/简答7/论述5/材料2，不含多选）。仅作为往届高频主观题深度训练，不代表26级原题预测。",
+      "questionCount": 42,
+      "confusionCardCount": 0,
+      "isDemo": false,
+      "isSpecial": true
     },
     {
       "packId": "xigai-2026-special-current-affairs-ma",

@@ -132,6 +132,16 @@ export interface ReviewTrap {
   note: string;
 }
 
+export interface MindMapNode {
+  id: string;
+  title: string;
+  level: number;
+  pageRef?: string;
+  isTheoryUpdate?: boolean;
+  isOfficial?: boolean;
+  children: MindMapNode[];
+}
+
 export interface ChapterReview {
   chapterId: string;
   chapterTitle: string;
@@ -142,6 +152,7 @@ export interface ChapterReview {
   traps: ReviewTrap[];
   officialAdditions: string[];
   memorizationTips: string[];
+  mindMap?: MindMapNode[];
 }
 
 export interface ChapterReviewsFile {
@@ -177,6 +188,7 @@ export interface MergeSummary {
 export type QuickMode =
   | 'review'
   | 'wrong'
+  | 'recall25'
   | 'a_plus'
   | 'objective'
   | 'subjective'

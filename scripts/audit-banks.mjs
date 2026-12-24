@@ -84,11 +84,11 @@ for (const f of files) {
       globalIds.set(q.id, f);
     }
 
-    if (q.chapterId !== pack.chapterId) {
-      warnings.push(`[CH-MISMATCH] ${f} ${q.id}: q.chapterId=${q.chapterId} vs pack=${pack.chapterId}`);
-      packWarns++;
-    } else if (!isValidChapterId(q.chapterId || '')) {
+    if (!isValidChapterId(q.chapterId || '')) {
       warnings.push(`[CH-ID] ${f} ${q.id}: invalid q.chapterId=${JSON.stringify(q.chapterId)}`);
+      packWarns++;
+    } else if (!isSpecialChapterId(pack.chapterId || '') && q.chapterId !== pack.chapterId) {
+      warnings.push(`[CH-MISMATCH] ${f} ${q.id}: q.chapterId=${q.chapterId} vs pack=${pack.chapterId}`);
       packWarns++;
     }
 
